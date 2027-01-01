@@ -1,0 +1,9 @@
+/* Per-device receive hours on the admin Notifications page (imported by AdminNotifications.jsx) */
+.admin-notif-device-item{background:var(--bg);}
+.admin-notif-device-row .admin-notif-device-actions{flex-direction:row;align-items:center;gap:16px;}
+.admin-notif-this-device{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent-strong);border:1px solid var(--accent-strong);padding:1px 6px;margin-left:10px;vertical-align:middle;}
+.admin-notif-hours-editor{padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;}
+.admin-notif-hours-inputs{display:flex;gap:24px;flex-wrap:wrap;}
+.admin-notif-hours-inputs label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);}
+.admin-notif-hours-inputs input[type="time"]{font-family:var(--mono);font-size:12px;padding:7px 10px;border:1px solid var(--border);background:var(--surface);color:var(--foreground);}

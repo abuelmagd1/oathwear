@@ -1,0 +1,135 @@
+/* ---------- Photos inside a review card ---------- */
+.rc-gallery{display:grid;gap:6px;width:100%;aspect-ratio:4/3;max-height:260px;border-radius:12px;overflow:hidden;position:relative;z-index:1;}
+.rc-gallery-1{grid-template-columns:1fr;}
+.rc-gallery-2{grid-template-columns:1fr 1fr;aspect-ratio:2/1;}
+.rc-gallery-3{grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;}
+.rc-gallery-3 .rc-gallery-item:first-child{grid-row:span 2;}
+.rc-gallery-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+.rc-gallery-item{position:relative;display:block;padding:0;margin:0;border:0;background:var(--surface-hover);cursor:zoom-in;overflow:hidden;min-width:0;min-height:0;}
+.rc-gallery-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s var(--ease),filter .3s var(--ease);}
+.rc-gallery-item:hover img{transform:scale(1.05);filter:brightness(.92);}
+.rc-gallery-item:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-2px;}
+.rc-gallery-more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,14,.55);
+  color:#fff;font-family:var(--mono);font-size:15px;letter-spacing:.04em;}
+/* The cards turn every <img> click-through so dragging the carousel never
+   grabs a photo; the photo buttons themselves stay clickable. */
+.rc-card .rc-gallery-item{pointer-events:auto;}
+
+/* ---------- Uniform review tiles ---------- */
+/* Every review card in the grid / carousel is the same size, whatever it
+   contains (3 per row on desktop). aspect-ratio is only the starting size: a
+   card with a very long comment still grows to fit it, and the other cards in
+   its row stretch to match, so a row is always made of equal tiles.
+   Change --rc-tile-ratio (width / height) to make the tiles squarer or taller. */
+.rc-grid,.rc-viewport{--rc-tile-ratio:1 / 1.1;}
+.rc-grid .rc-card,.rc-viewport .rc-card{aspect-ratio:var(--rc-tile-ratio);align-self:stretch;
+  /* "clip" still cuts off anything outside the rounded card, but unlike "hidden"
+     it doesn't turn the card into a scroll container, so a long comment can make
+     the card grow past the ratio instead of being cut off. (Browsers without
+     support keep the previous "hidden".) */
+  overflow:hidden;overflow:clip;min-height:auto;
+  /* items with an aspect-ratio don't stretch sideways by default, and would take
+     their width from their height instead of from the column */
+  justify-self:stretch;min-width:0;}
+.rc-viewport{align-items:stretch;}
+
+/* With photos: the photos take whatever height is left in the tile (instead of
+   a fixed shape), with the comment under them. */
+.rc-card--photos .rc-gallery{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:130px;}
+.rc-grid .rc-card--photos .rc-comment,.rc-viewport .rc-card--photos .rc-comment{flex:none;font-size:16px;line-height:1.5;margin-top:4px;}
+/* Without photos: no blank block where photos would go. The comment becomes a
+   larger pull-quote, centred vertically in the tile. */
+.rc-grid .rc-card--text .rc-comment,.rc-viewport .rc-card--text .rc-comment{flex:0 1 auto;margin:auto 0;font-size:21px;line-height:1.55;}
+
+/* Single column on phones: tiles go back to their natural height. */
+@media (max-width:640px){
+  .rc-grid .rc-card,.rc-viewport .rc-card{aspect-ratio:auto;}
+  .rc-card--photos .rc-gallery{flex:none;aspect-ratio:4/3;max-height:260px;min-height:0;}
+  .rc-grid .rc-card--text .rc-comment,.rc-viewport .rc-card--text .rc-comment{font-size:19px;margin:0;}
+}
+
+/* ---------- Full-screen viewer ---------- */
+.pl-overlay{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;color:#fff;outline:none;overflow:hidden;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+  animation:pl-fade .22s ease-out;}
+.pl-overlay.closing{animation:pl-fade-out .18s ease-in forwards;}
+.pl-backdrop{position:absolute;inset:0;background:rgba(6,8,10,.94);transition:opacity .2s;
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+/* A heavily blurred copy of the current photo glows behind it, so every
+   photo gets its own colour mood instead of a flat black screen. */
+.pl-ambient{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(56px) saturate(1.5);
+  opacity:.38;transform:scale(1.1);pointer-events:none;animation:pl-ambient-in .6s ease-out;}
+.pl-top,.pl-stage,.pl-bottom{position:relative;z-index:1;}
+.pl-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;padding:14px 16px;flex:none;}
+.pl-count{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(255,255,255,.75);}
+.pl-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;padding:0;flex:none;transition:background .2s,border-color .2s,transform .2s;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.pl-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);}
+.pl-btn:active{transform:scale(.94);}
+.pl-btn:focus-visible,.pl-thumb:focus-visible,.pl-shop:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.pl-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.pl-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 72px;touch-action:none;cursor:zoom-in;}
+.pl-stage.zoomed{cursor:grab;}
+.pl-stage.moving{cursor:grabbing;}
+.pl-slide{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.pl-slide.from-right{animation:pl-slide-r .32s cubic-bezier(.2,.8,.2,1);}
+.pl-slide.from-left{animation:pl-slide-l .32s cubic-bezier(.2,.8,.2,1);}
+.pl-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;opacity:0;user-select:none;-webkit-user-select:none;
+  -webkit-user-drag:none;box-shadow:0 18px 60px rgba(0,0,0,.55);will-change:transform;
+  transition:opacity .25s ease,transform .28s cubic-bezier(.2,.8,.2,1);}
+.pl-img.loaded{opacity:1;}
+.pl-img.moving{transition:opacity .25s ease;}
+.pl-spinner{position:absolute;width:30px;height:30px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;
+  animation:pl-spin .8s linear infinite;}
+.pl-failed{color:rgba(255,255,255,.7);font-size:15px;}
+.pl-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;}
+.pl-nav:active{transform:translateY(-50%) scale(.94);}
+.pl-prev{left:14px;}
+.pl-next{right:14px;}
+.pl-prev svg{transform:rotate(180deg);}
+.pl-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:7px 14px;border-radius:100px;background:rgba(0,0,0,.55);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;white-space:nowrap;pointer-events:none;color:rgba(255,255,255,.85);
+  animation:pl-hint 4.2s ease forwards;}
+.pl-hint-touch{display:none;}
+@media (hover:none){.pl-hint-pointer{display:none;}.pl-hint-touch{display:inline;}}
+.pl-bottom{flex:none;padding:12px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.pl-caption{max-width:560px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.pl-stars{display:flex;gap:3px;}
+.pl-stars svg{width:13px;height:13px;fill:#d9c27a;}
+.pl-comment{margin:0;font-family:var(--display);font-size:16px;font-style:italic;line-height:1.5;color:rgba(255,255,255,.92);
+  display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.pl-name{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+.pl-shop{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 20px;border-radius:100px;background:#fff;color:#0b0d0f;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;max-width:100%;}
+.pl-shop:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.pl-shop svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.pl-thumbs{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding:2px;scrollbar-width:none;}
+.pl-thumbs::-webkit-scrollbar{display:none;}
+.pl-thumb{flex:none;width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#222;cursor:pointer;opacity:.55;
+  transition:opacity .2s,border-color .2s,transform .2s;}
+.pl-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.pl-thumb:hover{opacity:.9;}
+.pl-thumb.active{opacity:1;border-color:#fff;transform:translateY(-2px);}
+
+@media (max-width:640px){
+  .pl-stage{padding:0 6px;}
+  .pl-nav{width:38px;height:38px;background:rgba(0,0,0,.45);}
+  .pl-prev{left:6px;}
+  .pl-next{right:6px;}
+  .pl-comment{font-size:14.5px;}
+}
+@keyframes pl-fade{from{opacity:0}to{opacity:1}}
+@keyframes pl-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes pl-ambient-in{from{opacity:0}to{opacity:.38}}
+@keyframes pl-slide-r{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes pl-slide-l{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+@keyframes pl-spin{to{transform:rotate(360deg)}}
+@keyframes pl-hint{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .pl-overlay,.pl-overlay.closing,.pl-ambient,.pl-slide,.pl-hint{animation:none;}
+  .pl-img,.pl-thumb,.pl-btn,.pl-shop{transition:none;}
+  .rc-gallery-item img{transition:none;}
+  .pl-hint{display:none;}
+}

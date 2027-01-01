@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#FAF8F4" />
+<title>OATHWEAR — Medical Apparel Built for the Shift</title>
+<meta name="description" content="OATHWEAR is premium medical apparel — scrub sets engineered for the people who keep moving." />
+
+<!-- Open Graph tags: without these, Facebook/WhatsApp/etc. can't build a
+     preview card (title, description, image) for links to this site —
+     they just show the raw URL as plain text. -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://oathwear.vercel.app/" />
+<meta property="og:title" content="OATHWEAR — Medical Apparel Built for the Shift" />
+<meta property="og:description" content="OATHWEAR is premium medical apparel — scrub sets engineered for the people who keep moving." />
+<meta property="og:image" content="https://oathwear.vercel.app/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="OATHWEAR — Medical Apparel Built for the Shift" />
+<meta name="twitter:description" content="OATHWEAR is premium medical apparel — scrub sets engineered for the people who keep moving." />
+<meta name="twitter:image" content="https://oathwear.vercel.app/og-image.jpg" />
+
+<link rel="icon" href="/logo-mark.png" />
+<script>
+  // Applied before the page paints so a returning visitor who chose dark
+  // mode never sees a flash of the light default first. Light stays the
+  // default for everyone else — this only ever reads a saved choice, never
+  // the OS-level color scheme.
+  (function () {
+    try {
+      if (localStorage.getItem('oathwear_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark')
+      }
+    } catch (e) {}
+  })()
+</script>
+<!-- Product/site photos are served from Supabase Storage, a separate host
+     from this app. Without this, the very first image request on a fresh
+     visit has to pay for DNS lookup + TLS handshake to that host before
+     the browser can even start downloading the file — commonly several
+     hundred ms, which is most of what "images take about a second to
+     appear" was. Preconnecting here means that handshake happens in
+     parallel with everything else the page is already loading, so it's
+     already done by the time the first <img> actually needs it. Vite
+     replaces %VITE_SUPABASE_URL% with the real project URL at build time
+     (any VITE_-prefixed env var can be used this way in index.html); if
+     it's ever unset the tag just points at an empty host and is a no-op. -->
+<link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+<!-- Cormorant / IBM Plex Sans / IBM Plex Mono are now self-hosted via
+     @font-face in src/styles/index.css (see /public/fonts) instead of
+     linked from Google Fonts here — no third-party font request at all. -->
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1900940954221668');
+// PageView is NOT fired here — usePixelPageView() sends it on first load
+// and on every route change, so it isn't counted twice.
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1900940954221668&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
